@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Викторина от Метаттона!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* Чтобы нельзя было выделить текст интерфейса */
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #000;
+            font-family: 'Courier New', monospace;
+        }
+
+        .game-container {
+            width: 900px;
+            max-width: 95vw;
+            background-image: url('fon.jpg'); /* Фон игры */
+            background-size: cover;
+            background-position: center;
+            border: 5px solid #ff69b4; /* Розовая обводка, как у Метаттона */
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 0 20px #ff69b4;
+            position: relative;
+        }
+
+        /* Верхняя часть с персонажем */
+        .character-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 250px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 2px dashed #fff;
+        }
+
+        .character-img {
+            max-width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px magenta);
+        }
+
+        /* Поле для ввода и кнопка */
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(5px);
+        }
+
+        #text_pole {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border: 3px solid #ff1493;
+            border-radius: 50px;
+            outline: none;
+            background-color: #fff0f5;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        #text_pole:focus {
+            border-color: #ff00ff;
+            box-shadow: 0 0 15px hotpink;
+        }
+
+        #submit_btn {
+            padding: 10px 30px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffb6c1, #ff69b4);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            text-shadow: 2px 2px 0 #8b008b;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #8b008b;
+            transition: 0.1s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        #submit_btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #8b008b;
+        }
+
+        #submit_btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #8b008b;
+        }
+
+        /* Меню с кнопками */
+        .menu-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(90deg, #ffc0cb, #ffb6c1);
+            padding: 15px 25px;
+            border-radius: 60px;
+            border: 2px solid white;
+            color: #4b0082;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .menu-title {
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0 #ffffff;
+        }
+
+        .sound-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .sound-btn {
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 40px;
+            background-color: #9400d3;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #4b0082;
+            transition: 0.1s ease;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .sound-btn:hover {
+            background-color: #ba55d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #4b0082;
+        }
+
+        .sound-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #4b0082;
+        }
+
+        .theme-indicator {
+            background-color: #4b0082;
+            color: #ffb6c1;
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+        }
+
+        /* Маленький текст */
+        .footer-note {
+            text-align: center;
+            margin-top: 10px;
+            color: white;
+            text-shadow: 1px 1px 2px black;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Верхняя часть с Метаттоном -->
+        <div class="character-area">
+            <img src="sprites/mettaton.gif" alt="Метаттон" class="character-img" id="mettatonSprite">
+        </div>
+
+        <!-- Поле для ввода комплимента и кнопка отправить -->
+        <div class="input-area">
+            <input type="text" id="text_pole" placeholder="Напиши комплимент Метаттону..." autocomplete="off">
+            <button id="submit_btn">✨ Отправить ✨</button>
+        </div>
+
+        <!-- Меню с настройками звука -->
+        <div class="menu-area">
+            <span class="menu-title">🎵 МЕНЮ ЗВУКА 🎵</span>
+            <div class="sound-controls">
+                <button class="sound-btn" id="playFightBtn">▶ Вкл. Fight</button>
+                <button class="sound-btn" id="stopFightBtn">⏹ Выкл. Fight</button>
+                <button class="sound-btn" id="theme1Btn">🎤 Тема 1</button>
+                <button class="sound-btn" id="theme2Btn">💖 Тема 2</button>
+            </div>
+            <div class="theme-indicator" id="themeDisplay">Текущая тема: Классика</div>
+        </div>
+        <div class="footer-note">Сияй ярко, как Метаттон! ✨</div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== РАБОТА СО ЗВУКАМИ ====================
+            // Создаем аудиоэлементы
+            const fightMusic = new Audio('sounds/Fight.mp3');
+            const goSound = new Audio('sounds/go.mp3');
+            const yesSound = new Audio('sounds/yes.mp3');
+            const noSound = new Audio('sounds/no.mp3');
+
+            // Настройка фоновой музыки Fight
+            fightMusic.loop = true; // Зацикливаем, чтобы играть снова, если закончился
+            fightMusic.volume = 0.5; // Немного тише, чтобы не перекрывать другие звуки
+
+            // Звук набора текста (go) не должен накладываться сам на себя при быстром наборе,
+            // но так как это звук клавиш, можно разрешить наложение или перезапускать.
+            // Сделаем, чтобы при каждом нажатии он играл заново, даже если не закончил.
+            function playGoSound() {
+                // Останавливаем и сбрасываем, чтобы можно было быстро переиграть
+                goSound.pause();
+                goSound.currentTime = 0;
+                goSound.play().catch(e => console.log("Ошибка воспроизведения go (игрок еще не взаимодействовал)", e));
+            }
+
+            // Звук для хорошего комплимента
+            function playYesSound() {
+                yesSound.pause();
+                yesSound.currentTime = 0;
+                yesSound.play().catch(e => console.log("Ошибка yes", e));
+            }
+
+            // Звук для плохого комплимента
+            function playNoSound() {
+                noSound.pause();
+                noSound.currentTime = 0;
+                noSound.play().catch(e => console.log("Ошибка no", e));
+            }
+
+            // ==================== УПРАВЛЕНИЕ МУЗЫКОЙ FIGHT ====================
+            function startFightMusic() {
+                // Важно: музыка не начнется, пока пользователь не кликнет куда-нибудь (из-за политики браузеров)
+                // Мы запустим ее при первом действии, но для надежности добавим кнопку.
+                fightMusic.play().catch(e => console.log("Не удалось запустить музыку автоматически. Нажмите кнопку в меню.", e));
+            }
+
+            function stopFightMusic() {
+                fightMusic.pause();
+                fightMusic.currentTime = 0; // Сбрасываем в начало
+            }
+
+            // Обработка окончания музыки (на случай, если loop не сработает, но мы поставили loop = true)
+            fightMusic.addEventListener('ended', function() {
+                console.log("Музыка закончилась, начинаем сначала (запасной вариант)");
+                fightMusic.currentTime = 0;
+                fightMusic.play().catch(e => console.log("Не удалось перезапустить Fight", e));
+            });
+
+            // ==================== ЛОГИКА ОТПРАВКИ КОМПЛИМЕНТА ====================
+            const inputField = document.getElementById('text_pole');
+            const submitBtn = document.getElementById('submit_btn');
+
+            function checkCompliment() {
+                const text = inputField.value.trim().toLowerCase(); // Убираем пробелы и приводим к нижнему регистру
+
+                // Простейшая проверка: ищем хорошие слова
+                const goodWords = ['красивый', 'прекрасный', 'звезда', 'великолепный', 'шикарный', 'робот', 'милашка', 'обожаю', 'люблю', 'крутой', 'робот мечты'];
+                const badWords = ['плохой', 'глупый', 'страшный', 'ненавижу', 'дурак', 'дура', 'отстой', 'скучный', 'уходи'];
+
+                let isGood = false;
+                let isBad = false;
+
+                for (let word of goodWords) {
+                    if (text.includes(word)) {
+                        isGood = true;
+                        break;
+                    }
+                }
+
+                if (!isGood) { // Если хороших слов не нашли, проверяем на плохие
+                    for (let word of badWords) {
+                        if (text.includes(word)) {
+                            isBad = true;
+                            break;
+                        }
+                    }
+                }
+
+                // Воспроизводим звук в зависимости от результата
+                if (isGood) {
+                    playYesSound();
+                    alert('Метаттон сияет! ✨ Хороший комплимент!'); // Для наглядности
+                } else if (isBad) {
+                    playNoSound();
+                    alert('О нет! Метаттон расстроен... 💔 Плохой комплимент!');
+                } else {
+                    // Если ничего не найдено, считаем, что это плохой комплимент (или можно нейтральный)
+                    // По заданию: если не хороший, то плохой. Сделаем нейтральным? Нет, лучше плохой, раз не хороший.
+                    playNoSound();
+                    alert('Метаттон не понял комплимент... Похоже, он плохой. 💔');
+                }
+
+                // Очищаем поле после отправки (по желанию)
+                // inputField.value = ''; // Раскомментируй, если хочешь очищать поле
+            }
+
+            submitBtn.addEventListener('click', function() {
+                checkCompliment();
+            });
+
+            inputField.addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault(); // Чтобы не отправлялась форма (если бы она была)
+                    checkCompliment();
+                }
+            });
+
+            // ==================== ЗВУК НАБОРА ТЕКСТА (go) ====================
+            inputField.addEventListener('keydown', function(event) {
+                // Исключаем клавиши управления, чтобы не пищало на стрелки, shift и т.д.
+                const ignoredKeys = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'];
+                if (!ignoredKeys.includes(event.key) && event.key.length === 1) { // Если это печатный символ
+                    playGoSound();
+                }
+            });
+
+            // Дополнительно: звук на backspace (опционально)
+            inputField.addEventListener('keydown', function(event) {
+                if (event.key === 'Backspace') {
+                    playGoSound();
+                }
+            });
+
+            // ==================== УПРАВЛЕНИЕ МЕНЮ ====================
+            const playFightBtn = document.getElementById('playFightBtn');
+            const stopFightBtn = document.getElementById('stopFightBtn');
+            const theme1Btn = document.getElementById('theme1Btn');
+            const theme2Btn = document.getElementById('theme2Btn');
+            const themeDisplay = document.getElementById('themeDisplay');
+
+            // Включаем музыку по кнопке
+            playFightBtn.addEventListener('click', function() {
+                startFightMusic();
+            });
+
+            // Выключаем музыку
+            stopFightBtn.addEventListener('click', function() {
+                stopFightMusic();
+            });
+
+            // Переключение тем (меняем фон и цветовую гамму для примера)
+            theme1Btn.addEventListener('click', function() {
+                document.querySelector('.game-container').style.backgroundImage = "url('fon.jpg')";
+                document.querySelector('.game-container').style.borderColor = "#ff69b4";
+                document.querySelector('.game-container').style.boxShadow = "0 0 20px #ff69b4";
+                themeDisplay.textContent = "Текущая тема: Классика (розовый)";
+                // Можно сменить музыку? По желанию, но в задании просто тема со звуковой темой.
+                // Оставим так.
+            });
+
+            theme2Btn.addEventListener('click', function() {
+                // Вторая тема: допустим, синий фон (но у нас фон картинкой, поменяем обводку и добавим свечение)
+                document.querySelector('.game-container').style.backgroundImage = "url('fon.jpg')"; // Фон тот же, но можем поставить другой, если есть fon2.jpg
+                document.querySelector('.game-container').style.borderColor = "#00ffff";
+                document.querySelector('.game-container').style.boxShadow = "0 0 30px cyan";
+                themeDisplay.textContent = "Текущая тема: Голограмма (синяя)";
+                // Если есть другой файл фона, например fon2.jpg, то можно добавить:
+                // document.querySelector('.game-container').style.backgroundImage = "url('fon2.jpg')";
+            });
+
+            // ==================== АВТОМАТИЧЕСКИЙ ЗАПУСК MUSIC FIGHT ====================
+            // Пробуем запустить музыку при загрузке (если браузер позволит)
+            window.addEventListener('load', function() {
+                // Не запускаем автоматически, ждем действия пользователя.
+                // Но можем попробовать через небольшую задержку (не сработает без клика).
+                // Лучше положиться на кнопку.
+                console.log("Игра загружена! Нажми 'Вкл. Fight' для музыки.");
+            });
+
+            // Попытка включить музыку при первом клике в любое место (чтобы включилась автоматически)
+            // Это распространенный трюк.
+            document.addEventListener('click', function once() {
+                // Пытаемся включить музыку, если она еще не играет
+                if (fightMusic.paused) {
+                    fightMusic.play().catch(e => console.log("Музыка не включилась после клика, но это нормально для некоторых браузеров."));
+                }
+                // Убираем обработчик после первого клика
+                document.removeEventListener('click', once);
+            });
+
+            // Предзагрузка звуков (чтобы они быстрее играли)
+            fightMusic.load();
+            goSound.load();
+            yesSound.load();
+            noSound.load();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,681 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Викторина от Метаттона! 2.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #000;
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(45deg, #1a001a, #2d002d);
+        }
+
+        .game-container {
+            width: 1000px;
+            max-width: 98vw;
+            background-image: url('fon.jpg');
+            background-size: cover;
+            background-position: center;
+            border: 5px solid #ff69b4;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 0 30px #ff69b4;
+            position: relative;
+        }
+
+        /* Статистика игры */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 50px;
+            margin-bottom: 15px;
+            border: 2px solid #ff1493;
+            backdrop-filter: blur(5px);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .score-box {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 10px gold;
+        }
+
+        .timer-box {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #00ffff;
+            text-shadow: 0 0 10px cyan;
+        }
+
+        .best-score {
+            font-size: 1.3rem;
+            color: #ffb6c1;
+        }
+
+        .level-box {
+            background: #9400d3;
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Верхняя часть с персонажем */
+        .character-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 250px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 2px dashed #fff;
+            position: relative;
+        }
+
+        .character-img {
+            max-width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px magenta);
+            transition: transform 0.3s ease;
+        }
+
+        .character-img.happy {
+            transform: scale(1.1) rotate(5deg);
+            filter: drop-shadow(0 0 20px gold);
+        }
+
+        .character-img.sad {
+            transform: scale(0.9) rotate(-5deg);
+            filter: drop-shadow(0 0 20px blue);
+        }
+
+        /* Реакция Метаттона */
+        .reaction-bubble {
+            position: absolute;
+            top: -20px;
+            right: 20px;
+            background: white;
+            color: #4b0082;
+            padding: 15px 25px;
+            border-radius: 30px 30px 0 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: 3px solid #ff69b4;
+            max-width: 300px;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Поле для ввода и кнопка */
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(5px);
+        }
+
+        #text_pole {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border: 3px solid #ff1493;
+            border-radius: 50px;
+            outline: none;
+            background-color: #fff0f5;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        #text_pole:focus {
+            border-color: #ff00ff;
+            box-shadow: 0 0 15px hotpink;
+        }
+
+        #submit_btn {
+            padding: 10px 30px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffb6c1, #ff69b4);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            text-shadow: 2px 2px 0 #8b008b;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #8b008b;
+            transition: 0.1s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        #submit_btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #8b008b;
+        }
+
+        #submit_btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #8b008b;
+        }
+
+        #hint_btn {
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            background: linear-gradient(45deg, #87ceeb, #00bfff);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #00008b;
+        }
+
+        /* Таблица рекордов и история */
+        .info-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .history-box, .leaderboard {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid #ff69b4;
+            backdrop-filter: blur(5px);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-box h3, .leaderboard h3 {
+            color: #ffb6c1;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .history-item {
+            padding: 5px 10px;
+            margin: 5px 0;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .history-item.good { border-left: 5px solid #00ff00; }
+        .history-item.bad { border-left: 5px solid #ff0000; }
+
+        /* Меню */
+        .menu-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(90deg, #ffc0cb, #ffb6c1);
+            padding: 15px 25px;
+            border-radius: 60px;
+            border: 2px solid white;
+            color: #4b0082;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+        }
+
+        .difficulty-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 30px;
+            background: #4b0082;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .difficulty-btn.active {
+            background: #ff1493;
+            box-shadow: 0 0 10px hotpink;
+        }
+
+        .sound-btn {
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 40px;
+            background-color: #9400d3;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #4b0082;
+            transition: 0.1s ease;
+        }
+
+        .sound-btn:hover {
+            background-color: #ba55d3;
+            transform: translateY(-2px);
+        }
+
+        .mini-game-btn {
+            background: #ff4500;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Статистика -->
+        <div class="stats-bar">
+            <div class="score-box">⭐ Очки: <span id="score">0</span></div>
+            <div class="timer-box">⏰ <span id="timer">60</span>с</div>
+            <div class="best-score">🏆 Рекорд: <span id="bestScore">0</span></div>
+            <div class="level-box" id="difficultyDisplay">Сложность: Средняя</div>
+        </div>
+
+        <!-- Верхняя часть с Метаттоном -->
+        <div class="character-area" id="characterArea">
+            <img src="sprites/mettaton.gif" alt="Метаттон" class="character-img" id="mettatonSprite">
+            <div class="reaction-bubble" id="reactionBubble" style="display: none;">✨</div>
+        </div>
+
+        <!-- Поле для ввода -->
+        <div class="input-area">
+            <input type="text" id="text_pole" placeholder="Напиши комплимент Метаттону..." autocomplete="off">
+            <button id="submit_btn">✨ Отправить ✨</button>
+            <button id="hint_btn">💡 Подсказка</button>
+        </div>
+
+        <!-- История и рекорды -->
+        <div class="info-panel">
+            <div class="history-box" id="historyBox">
+                <h3>📜 История комплиментов</h3>
+                <div id="historyList"></div>
+            </div>
+            <div class="leaderboard" id="leaderboard">
+                <h3>🏆 Таблица рекордов</h3>
+                <div id="leaderboardList"></div>
+            </div>
+        </div>
+
+        <!-- Меню -->
+        <div class="menu-area">
+            <div class="difficulty-selector">
+                <button class="difficulty-btn" data-diff="easy">🌟 Легко</button>
+                <button class="difficulty-btn active" data-diff="medium">⭐ Средне</button>
+                <button class="difficulty-btn" data-diff="hard">💫 Сложно</button>
+            </div>
+            
+            <div class="sound-controls">
+                <button class="sound-btn" id="playFightBtn">▶ Fight</button>
+                <button class="sound-btn" id="stopFightBtn">⏹ Стоп</button>
+            </div>
+            
+            <button class="mini-game-btn" id="miniGameBtn">🎮 Мини-игра: Угадай число</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== ЗВУКИ ====================
+            const fightMusic = new Audio('sounds/Fight.mp3');
+            const goSound = new Audio('sounds/go.mp3');
+            const yesSound = new Audio('sounds/yes.mp3');
+            const noSound = new Audio('sounds/no.mp3');
+            
+            fightMusic.loop = true;
+            fightMusic.volume = 0.3;
+
+            function playGoSound() {
+                goSound.pause();
+                goSound.currentTime = 0;
+                goSound.play().catch(e => {});
+            }
+
+            function playYesSound() {
+                yesSound.pause();
+                yesSound.currentTime = 0;
+                yesSound.play().catch(e => {});
+            }
+
+            function playNoSound() {
+                noSound.pause();
+                noSound.currentTime = 0;
+                noSound.play().catch(e => {});
+            }
+
+            // ==================== ИГРОВЫЕ ПЕРЕМЕННЫЕ ====================
+            let score = 0;
+            let bestScore = localStorage.getItem('mettatonBestScore') || 0;
+            let timeLeft = 60;
+            let timerInterval = null;
+            let difficulty = 'medium';
+            let history = JSON.parse(localStorage.getItem('complimentHistory')) || [];
+            let leaderboard = JSON.parse(localStorage.getItem('leaderboard')) || [];
+
+            // Элементы DOM
+            const scoreSpan = document.getElementById('score');
+            const timerSpan = document.getElementById('timer');
+            const bestScoreSpan = document.getElementById('bestScore');
+            const inputField = document.getElementById('text_pole');
+            const submitBtn = document.getElementById('submit_btn');
+            const mettatonSprite = document.getElementById('mettatonSprite');
+            const reactionBubble = document.getElementById('reactionBubble');
+            const historyList = document.getElementById('historyList');
+            const leaderboardList = document.getElementById('leaderboardList');
+            const hintBtn = document.getElementById('hint_btn');
+            const miniGameBtn = document.getElementById('miniGameBtn');
+
+            // Слова для комплиментов
+            const goodWords = ['красивый', 'прекрасный', 'звезда', 'великолепный', 'шикарный', 'робот', 'милашка', 'обожаю', 'люблю', 'крутой', 'робот мечты', 'блестит', 'сияет', 'талант', 'шоумен'];
+            const badWords = ['плохой', 'глупый', 'страшный', 'ненавижу', 'дурак', 'дура', 'отстой', 'скучный', 'уходи', 'надоел', 'урод'];
+
+            // Подсказки
+            const hints = [
+                "Скажи, что он красивый!",
+                "Упомяни, что он звезда!",
+                "Скажи 'робот мечты'!",
+                "Похвали его сияние!",
+                "Скажи, что он талантливый!"
+            ];
+
+            // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+            bestScoreSpan.textContent = bestScore;
+            updateHistory();
+            updateLeaderboard();
+            startTimer();
+
+            // ==================== ТАЙМЕР ====================
+            function startTimer() {
+                if (timerInterval) clearInterval(timerInterval);
+                
+                // Устанавливаем время в зависимости от сложности
+                switch(difficulty) {
+                    case 'easy': timeLeft = 90; break;
+                    case 'medium': timeLeft = 60; break;
+                    case 'hard': timeLeft = 30; break;
+                }
+                
+                timerSpan.textContent = timeLeft;
+                
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timerSpan.textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        gameOver();
+                    }
+                }, 1000);
+            }
+
+            function gameOver() {
+                reactionBubble.style.display = 'block';
+                reactionBubble.textContent = "Время вышло! Игра окончена! 💔";
+                setTimeout(() => reactionBubble.style.display = 'none', 3000);
+                
+                // Сохраняем рекорд
+                if (score > bestScore) {
+                    bestScore = score;
+                    localStorage.setItem('mettatonBestScore', bestScore);
+                    bestScoreSpan.textContent = bestScore;
+                    
+                    // Добавляем в таблицу рекордов
+                    leaderboard.push({score: score, date: new Date().toLocaleDateString()});
+                    leaderboard.sort((a, b) => b.score - a.score);
+                    leaderboard = leaderboard.slice(0, 5); // Оставляем топ-5
+                    localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
+                    updateLeaderboard();
+                }
+                
+                // Блокируем ввод
+                inputField.disabled = true;
+                submitBtn.disabled = true;
+            }
+
+            // ==================== ПРОВЕРКА КОМПЛИМЕНТА ====================
+            function checkCompliment() {
+                const text = inputField.value.trim().toLowerCase();
+                
+                if (!text) return;
+                
+                let isGood = false;
+                let isBad = false;
+                let points = 0;
+                let reaction = "";
+
+                for (let word of goodWords) {
+                    if (text.includes(word)) {
+                        isGood = true;
+                        break;
+                    }
+                }
+
+                if (!isGood) {
+                    for (let word of badWords) {
+                        if (text.includes(word)) {
+                            isBad = true;
+                            break;
+                        }
+                    }
+                }
+
+                // Начисление очков в зависимости от сложности
+                if (isGood) {
+                    switch(difficulty) {
+                        case 'easy': points = 15; break;
+                        case 'medium': points = 10; break;
+                        case 'hard': points = 5; break;
+                    }
+                    score += points;
+                    playYesSound();
+                    mettatonSprite.classList.add('happy');
+                    reaction = "✨ Великолепно! Ты настоящий фанат!";
+                    
+                    // Добавляем время за хороший комплимент
+                    if (difficulty === 'hard') timeLeft += 3;
+                    else timeLeft += 5;
+                    
+                } else if (isBad) {
+                    switch(difficulty) {
+                        case 'easy': points = 2; break;
+                        case 'medium': points = 5; break;
+                        case 'hard': points = 8; break;
+                    }
+                    score = Math.max(0, score - points); // Не уходим в минус
+                    playNoSound();
+                    mettatonSprite.classList.add('sad');
+                    reaction = "💔 Обидно! Я же робот-звезда!";
+                    
+                    // Штраф времени на сложном уровне
+                    if (difficulty === 'hard') timeLeft = Math.max(5, timeLeft - 5);
+                    
+                } else {
+                    // Нейтральный ответ
+                    reaction = "🤔 Попробуй что-то более роботизированное!";
+                    playNoSound();
+                }
+
+                // Обновляем счет
+                scoreSpan.textContent = score;
+                
+                // Показываем реакцию
+                reactionBubble.style.display = 'block';
+                reactionBubble.textContent = reaction;
+                
+                // Добавляем в историю
+                history.unshift({
+                    text: text,
+                    type: isGood ? 'good' : 'bad',
+                    points: isGood ? `+${points}` : `-${points}`,
+                    time: new Date().toLocaleTimeString()
+                });
+                if (history.length > 10) history.pop();
+                localStorage.setItem('complimentHistory', JSON.stringify(history));
+                updateHistory();
+
+                // Убираем классы анимации
+                setTimeout(() => {
+                    mettatonSprite.classList.remove('happy', 'sad');
+                    reactionBubble.style.display = 'none';
+                }, 2000);
+
+                // Очищаем поле
+                inputField.value = '';
+                
+                // Обновляем таймер на экране
+                timerSpan.textContent = timeLeft;
+            }
+
+            // ==================== ИСТОРИЯ ====================
+            function updateHistory() {
+                historyList.innerHTML = '';
+                history.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = `history-item ${item.type}`;
+                    div.textContent = `[${item.time}] "${item.text}" (${item.points})`;
+                    historyList.appendChild(div);
+                });
+            }
+
+            // ==================== ТАБЛИЦА РЕКОРДОВ ====================
+            function updateLeaderboard() {
+                leaderboardList.innerHTML = '';
+                leaderboard.forEach((entry, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'history-item good';
+                    div.textContent = `${index + 1}. ${entry.score} очков (${entry.date})`;
+                    leaderboardList.appendChild(div);
+                });
+            }
+
+            // ==================== ПОДСКАЗКА ====================
+            hintBtn.addEventListener('click', () => {
+                const randomHint = hints[Math.floor(Math.random() * hints.length)];
+                reactionBubble.style.display = 'block';
+                reactionBubble.textContent = `💡 Подсказка: ${randomHint}`;
+                setTimeout(() => reactionBubble.style.display = 'none', 3000);
+            });
+
+            // ==================== МИНИ-ИГРА ====================
+            function startMiniGame() {
+                const secretNumber = Math.floor(Math.random() * 10) + 1;
+                const guess = prompt("🎮 Мини-игра! Угадай число от 1 до 10 (если угадаешь, получишь +30 очков):");
+                
+                if (guess !== null) {
+                    if (parseInt(guess) === secretNumber) {
+                        score += 30;
+                        scoreSpan.textContent = score;
+                        reactionBubble.style.display = 'block';
+                        reactionBubble.textContent = "🎉 Ты угадал! +30 очков!";
+                    } else {
+                        reactionBubble.style.display = 'block';
+                        reactionBubble.textContent = `😢 Не угадал! Было число ${secretNumber}`;
+                    }
+                    setTimeout(() => reactionBubble.style.display = 'none', 3000);
+                }
+            }
+
+            miniGameBtn.addEventListener('click', startMiniGame);
+
+            // ==================== СЛОЖНОСТЬ ====================
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    difficulty = this.dataset.diff;
+                    document.getElementById('difficultyDisplay').textContent = 
+                        difficulty === 'easy' ? 'Сложность: Легкая' : 
+                        difficulty === 'medium' ? 'Сложность: Средняя' : 'Сложность: Сложная';
+                    
+                    // Перезапускаем таймер
+                    startTimer();
+                });
+            });
+
+            // ==================== СОБЫТИЯ ====================
+            submitBtn.addEventListener('click', checkCompliment);
+            
+            inputField.addEventListener('keypress', (event) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    checkCompliment();
+                }
+            });
+
+            inputField.addEventListener('keydown', (event) => {
+                const ignoredKeys = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'];
+                if (!ignoredKeys.includes(event.key) && event.key.length === 1) {
+                    playGoSound();
+                }
+            });
+
+            // Управление музыкой
+            document.getElementById('playFightBtn').addEventListener('click', () => {
+                fightMusic.play().catch(e => {});
+            });
+            
+            document.getElementById('stopFightBtn').addEventListener('click', () => {
+                fightMusic.pause();
+                fightMusic.currentTime = 0;
+            });
+
+            // Автоматическая попытка включить музыку
+            document.addEventListener('click', function once() {
+                if (fightMusic.paused) {
+                    fightMusic.play().catch(e => {});
+                }
+                document.removeEventListener('click', once);
+            });
+
+            // Загрузка звуков
+            fightMusic.load();
+            goSound.load();
+            yesSound.load();
+            noSound.load();
+        })();
+    </script>
+</body>
+</html>

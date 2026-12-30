@@ -1,0 +1,638 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Викторина от Метаттона! v3.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #1a001a;
+            background-image: radial-gradient(circle at 10% 20%, #ff69b4 0%, transparent 30%);
+        }
+
+        .game-container {
+            width: 1000px;
+            max-width: 98vw;
+            background-image: url('fon.jpg');
+            background-size: cover;
+            background-position: center;
+            border: 5px solid #ff69b4;
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 0 30px #ff69b4, inset 0 0 20px rgba(255, 255, 255, 0.5);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* Экран окончания игры */
+        .game-over-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-over-content {
+            background: linear-gradient(145deg, #ff1493, #9400d3);
+            padding: 40px;
+            border-radius: 50px;
+            text-align: center;
+            border: 5px solid white;
+            box-shadow: 0 0 50px cyan;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .game-over-content h1 {
+            font-size: 4rem;
+            color: white;
+            text-shadow: 5px 5px 0 #4b0082;
+            margin-bottom: 20px;
+        }
+
+        .game-over-content p {
+            font-size: 2rem;
+            color: #fff0f5;
+            margin-bottom: 20px;
+        }
+
+        .play-again-btn {
+            padding: 20px 40px;
+            font-size: 2rem;
+            background: linear-gradient(45deg, #00ffff, #ff69b4);
+            border: none;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 0 #008b8b;
+            transition: 0.1s;
+            margin-top: 20px;
+        }
+
+        .play-again-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 0 #008b8b;
+        }
+
+        .play-again-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 5px 0 #008b8b;
+        }
+
+        /* Верхняя панель с очками и именем */
+        .stats-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 192, 203, 0.8);
+            padding: 15px 25px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+            border: 3px solid white;
+            backdrop-filter: blur(5px);
+        }
+
+        .points-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4b0082;
+            text-shadow: 2px 2px 0 #ffb6c1;
+        }
+
+        .player-name-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .player-name-input label {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4b0082;
+        }
+
+        #playerName {
+            padding: 8px 15px;
+            font-size: 1.2rem;
+            border: 3px solid #ff1493;
+            border-radius: 40px;
+            outline: none;
+            background: white;
+            width: 150px;
+        }
+
+        /* Таблица лидеров */
+        .leaderboard {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 30px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid gold;
+            backdrop-filter: blur(5px);
+        }
+
+        .leaderboard h3 {
+            font-size: 1.5rem;
+            color: #4b0082;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        #leaderboardList {
+            list-style: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        #leaderboardList li {
+            padding: 5px 10px;
+            border-bottom: 1px solid #ff69b4;
+            color: #2c3e50;
+        }
+
+        /* Область персонажа */
+        .character-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 30px;
+            margin-bottom: 15px;
+            border: 3px dashed white;
+        }
+
+        .character-img {
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 20px magenta);
+            transition: all 0.5s ease;
+        }
+
+        /* Область сообщений Метаттона */
+        .message-area {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 60px;
+            padding: 15px 25px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4b0082;
+            border: 3px solid #ff69b4;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            transition: opacity 0.3s;
+        }
+
+        /* Поле ввода */
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        #text_pole {
+            flex: 1;
+            padding: 15px 25px;
+            font-size: 1.2rem;
+            border: 4px solid #ff1493;
+            border-radius: 50px;
+            outline: none;
+            background: #fff0f5;
+        }
+
+        #submit_btn {
+            padding: 10px 30px;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, #ff69b4, #9400d3);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #4b0082;
+            transition: 0.1s;
+        }
+
+        #submit_btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #4b0082;
+        }
+
+        #submit_btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #4b0082;
+        }
+
+        /* Меню */
+        .menu-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(90deg, #ffb6c1, #ff69b4);
+            padding: 15px 25px;
+            border-radius: 60px;
+            border: 3px solid white;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .music-toggle-btn {
+            padding: 12px 30px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(45deg, #00ffff, #ff1493);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #008b8b;
+            transition: 0.1s;
+            min-width: 100px;
+        }
+
+        .music-toggle-btn.off {
+            background: linear-gradient(45deg, #666, #333);
+            box-shadow: 0 5px 0 #222;
+        }
+
+        .clear-history-btn {
+            padding: 12px 30px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(45deg, #ffd700, #ffa500);
+            color: #4b0082;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b8860b;
+        }
+
+        .history-indicator {
+            background: #4b0082;
+            color: #ffb6c1;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Экран окончания игры -->
+    <div class="game-over-screen" id="gameOverScreen">
+        <div class="game-over-content">
+            <h1>ИГРА ОКОНЧЕНА!</h1>
+            <p id="finalScore"></p>
+            <button class="play-again-btn" id="playAgainBtn">✨ ИГРАТЬ СНОВА ✨</button>
+        </div>
+    </div>
+
+    <div class="game-container" id="gameContainer">
+        <!-- Статистика игрока -->
+        <div class="stats-panel">
+            <div class="points-display" id="pointsDisplay">💖 0 очков</div>
+            <div class="player-name-input">
+                <label for="playerName">Имя:</label>
+                <input type="text" id="playerName" maxlength="20" placeholder="Игрок" value="Игрок">
+            </div>
+        </div>
+
+        <!-- Таблица лидеров -->
+        <div class="leaderboard">
+            <h3>🏆 ТАБЛИЦА ЛИДЕРОВ 🏆</h3>
+            <ul id="leaderboardList">
+                <li>Загрузка...</li>
+            </ul>
+        </div>
+
+        <!-- Область персонажа -->
+        <div class="character-area">
+            <img src="sprites/pos-1.gif" alt="Метаттон" class="character-img" id="mettatonSprite">
+        </div>
+
+        <!-- Область сообщений Метаттона -->
+        <div class="message-area" id="messageArea">
+            Напиши мне комплимент, дорогуша! ✨
+        </div>
+
+        <!-- Поле ввода -->
+        <div class="input-area">
+            <input type="text" id="text_pole" placeholder="Напиши комплимент Метаттону..." autocomplete="off">
+            <button id="submit_btn">💬 Отправить</button>
+        </div>
+
+        <!-- Меню -->
+        <div class="menu-area">
+            <button class="music-toggle-btn" id="musicToggleBtn">🔊 ВКЛ</button>
+            <button class="clear-history-btn" id="clearHistoryBtn">🗑 Очистить историю</button>
+            <div class="history-indicator" id="historyCount">История: 0</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== ЗАГРУЗКА ЗВУКОВ ====================
+            const fightMusic = new Audio('sounds/Fight.mp3');
+            const goSound = new Audio('sounds/go.mp3');
+            const yesSound = new Audio('sounds/yes.mp3');
+            const noSound = new Audio('sounds/no.mp3');
+            const ohSound = new Audio('sounds/oh.mp3');
+            const voiceSound = new Audio('sounds/voice.mp3');
+
+            fightMusic.loop = true;
+            fightMusic.volume = 0.4;
+            
+            // Функция безопасного воспроизведения с возможностью остановки
+            function playSound(sound, stopPrevious = true) {
+                if (stopPrevious) {
+                    sound.pause();
+                    sound.currentTime = 0;
+                }
+                sound.play().catch(e => console.log("Ошибка воспроизведения", e));
+            }
+
+            function stopSound(sound) {
+                sound.pause();
+                sound.currentTime = 0;
+            }
+
+            // ==================== ПЕРЕМЕННЫЕ ИГРОКА ====================
+            let playerPoints = 0; // Очки комплиментов (скрытая переменная)
+            let spriteSpeed = 5; // Переменная скорости (по умолчанию 5)
+            let currentSpriteIndex = 1; // Текущий спрайт (1-6)
+            let historyCompliments = []; // История комплиментов
+            
+            // Скрытая переменная для очков (достигает 1000 для победы)
+            const MAX_POINTS = 1000;
+            
+            // Таблица лидеров
+            let leaderboard = JSON.parse(localStorage.getItem('mettatonLeaderboard')) || [];
+
+            // ==================== НАСТРОЙКА СПРАЙТОВ ====================
+            const spritePaths = [
+                'sprites/pos-1.png',
+                'sprites/pos-2.png',
+                'sprites/pos-3.png',
+                'sprites/pos-4.png',
+                'sprites/pos-5.png',
+                'sprites/pos-6.png',
+                'sprites/mettaton.gif' // Финальный спрайт
+            ];
+
+            function updateSprite() {
+                const spriteElement = document.getElementById('mettatonSprite');
+                
+                // Определяем скорость (переменную) на основе очков
+                if (playerPoints <= 200) spriteSpeed = 5;
+                else if (playerPoints <= 400) spriteSpeed = 4;
+                else if (playerPoints <= 600) spriteSpeed = 3;
+                else if (playerPoints <= 800) spriteSpeed = 2;
+                else if (playerPoints <= 999) spriteSpeed = 1;
+                
+                // Определяем индекс спрайта на основе скорости
+                // Чем выше скорость (цифра), тем медленнее смена
+                if (spriteSpeed === 5) currentSpriteIndex = 1;
+                else if (spriteSpeed === 4) currentSpriteIndex = 2;
+                else if (spriteSpeed === 3) currentSpriteIndex = 3;
+                else if (spriteSpeed === 2) currentSpriteIndex = 4;
+                else if (spriteSpeed === 1) currentSpriteIndex = 5;
+                
+                // Устанавливаем спрайт
+                spriteElement.src = spritePaths[currentSpriteIndex - 1];
+                
+                // Обновляем отображение очков
+                document.getElementById('pointsDisplay').innerHTML = `💖 ${playerPoints} очков`;
+                
+                // Проверяем победу (1000 очков)
+                if (playerPoints >= MAX_POINTS) {
+                    gameWon();
+                }
+            }
+
+            // ==================== ФУНКЦИЯ ПОБЕДЫ ====================
+            function gameWon() {
+                // Меняем спрайт на финальный
+                document.getElementById('mettatonSprite').src = spritePaths[6];
+                
+                // Показываем сообщение
+                showMessage("О, мне звонят зрители! Они говорят, что я великолепен! ✨", 3000);
+                
+                // Сохраняем результат в таблицу лидеров
+                const playerName = document.getElementById('playerName').value.trim() || 'Аноним';
+                leaderboard.push({ name: playerName, score: playerPoints });
+                leaderboard.sort((a, b) => b.score - a.score);
+                leaderboard = leaderboard.slice(0, 10); // Оставляем топ-10
+                localStorage.setItem('mettatonLeaderboard', JSON.stringify(leaderboard));
+                updateLeaderboard();
+                
+                // Показываем экран окончания игры через 3 секунды
+                setTimeout(() => {
+                    document.getElementById('finalScore').textContent = `${playerName}, ты набрал ${playerPoints} очков!`;
+                    document.getElementById('gameOverScreen').style.display = 'flex';
+                }, 3000);
+            }
+
+            // ==================== ФУНКЦИЯ СБРОСА ИГРЫ ====================
+            function resetGame() {
+                playerPoints = 0;
+                spriteSpeed = 5;
+                currentSpriteIndex = 1;
+                historyCompliments = [];
+                
+                // Сбрасываем спрайт
+                document.getElementById('mettatonSprite').src = spritePaths[0];
+                
+                // Обновляем отображение
+                document.getElementById('pointsDisplay').innerHTML = '💖 0 очков';
+                document.getElementById('historyCount').textContent = 'История: 0';
+                document.getElementById('messageArea').textContent = 'Напиши мне комплимент, дорогуша! ✨';
+                
+                // Очищаем поле ввода
+                document.getElementById('text_pole').value = '';
+                
+                // Скрываем экран окончания
+                document.getElementById('gameOverScreen').style.display = 'none';
+            }
+
+            // ==================== ОБНОВЛЕНИЕ ТАБЛИЦЫ ЛИДЕРОВ ====================
+            function updateLeaderboard() {
+                const list = document.getElementById('leaderboardList');
+                if (leaderboard.length === 0) {
+                    list.innerHTML = '<li>Пока нет лидеров</li>';
+                    return;
+                }
+                
+                list.innerHTML = leaderboard.map((entry, index) => {
+                    return `<li>${index + 1}. ${entry.name} — ${entry.score} 💖</li>`;
+                }).join('');
+            }
+
+            // ==================== ПОКАЗ СООБЩЕНИЯ С ГОЛОСОМ ====================
+            let currentMessageTimeout = null;
+            
+            function showMessage(text, duration = 3000) {
+                const messageArea = document.getElementById('messageArea');
+                
+                // Очищаем предыдущий таймаут
+                if (currentMessageTimeout) {
+                    clearTimeout(currentMessageTimeout);
+                }
+                
+                // Показываем сообщение
+                messageArea.style.opacity = '1';
+                messageArea.textContent = text;
+                
+                // Воспроизводим голос
+                playSound(voiceSound);
+                
+                // Устанавливаем таймер на исчезновение
+                currentMessageTimeout = setTimeout(() => {
+                    messageArea.style.opacity = '0';
+                    // Резко останавливаем голос
+                    stopSound(voiceSound);
+                    
+                    // Возвращаем стандартное сообщение
+                    setTimeout(() => {
+                        messageArea.textContent = 'Напиши мне комплимент, дорогуша! ✨';
+                        messageArea.style.opacity = '1';
+                    }, 300);
+                }, duration);
+            }
+
+            // ==================== ПРОВЕРКА КОМПЛИМЕНТА ====================
+            const goodWords = ['красивый', 'прекрасный', 'звезда', 'великолепный', 'шикарный', 'робот', 'милашка', 'обожаю', 'люблю', 'крутой', 'робот мечты', 'ты топ', 'божественный', 'сияющий'];
+            const badWords = ['плохой', 'глупый', 'страшный', 'ненавижу', 'дурак', 'дура', 'отстой', 'скучный', 'уходи', 'урод', 'противный'];
+
+            function checkCompliment() {
+                const text = document.getElementById('text_pole').value.trim().toLowerCase();
+                
+                if (text === '') return;
+                
+                // Добавляем в историю
+                historyCompliments.push(text);
+                document.getElementById('historyCount').textContent = `История: ${historyCompliments.length}`;
+                
+                // Определяем тип комплимента
+                let isGood = goodWords.some(word => text.includes(word));
+                let isBad = badWords.some(word => text.includes(word));
+                
+                // Начисляем очки
+                if (isGood) {
+                    playerPoints += 50;
+                    playSound(yesSound);
+                    showMessage("О, это чудесный комплимент! Я твой фанат! 💖", 2000);
+                } else if (isBad) {
+                    playerPoints -= 20;
+                    if (playerPoints < 0) playerPoints = 0;
+                    playSound(noSound);
+                    showMessage("Фи! Какой ужасный комплимент! 😱", 1500);
+                } else {
+                    playSound(ohSound);
+                    showMessage("Ох... Я не понимаю... Но всё равно я твой фанат! ✨", 1800);
+                }
+                
+                // Обновляем спрайт
+                updateSprite();
+                
+                // Очищаем поле
+                document.getElementById('text_pole').value = '';
+            }
+
+            // ==================== УПРАВЛЕНИЕ МУЗЫКОЙ ====================
+            const musicBtn = document.getElementById('musicToggleBtn');
+            let isMusicPlaying = false;
+
+            musicBtn.addEventListener('click', function() {
+                if (isMusicPlaying) {
+                    stopSound(fightMusic);
+                    musicBtn.textContent = '🔊 ВКЛ';
+                    musicBtn.classList.remove('off');
+                } else {
+                    playSound(fightMusic);
+                    musicBtn.textContent = '🔊 ВЫКЛ';
+                    musicBtn.classList.add('off');
+                }
+                isMusicPlaying = !isMusicPlaying;
+            });
+
+            // ==================== ОЧИСТКА ИСТОРИИ ====================
+            document.getElementById('clearHistoryBtn').addEventListener('click', function() {
+                historyCompliments = [];
+                document.getElementById('historyCount').textContent = 'История: 0';
+                showMessage('История комплиментов очищена!', 1500);
+            });
+
+            // ==================== ОБРАБОТЧИКИ СОБЫТИЙ ====================
+            document.getElementById('submit_btn').addEventListener('click', checkCompliment);
+            
+            document.getElementById('text_pole').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    checkCompliment();
+                }
+            });
+
+            // Звук набора текста
+            document.getElementById('text_pole').addEventListener('keydown', function(e) {
+                const ignoredKeys = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'];
+                if (!ignoredKeys.includes(e.key) && e.key.length === 1 || e.key === 'Backspace') {
+                    playSound(goSound, true);
+                }
+            });
+
+            // Кнопка "Играть снова"
+            document.getElementById('playAgainBtn').addEventListener('click', function() {
+                resetGame();
+            });
+
+            // Загрузка таблицы лидеров
+            updateLeaderboard();
+            
+            // Начальная настройка
+            updateSprite();
+            
+            // Попытка авто-включения музыки при первом клике
+            document.addEventListener('click', function once() {
+                if (fightMusic.paused && !isMusicPlaying) {
+                    playSound(fightMusic);
+                    isMusicPlaying = true;
+                    musicBtn.textContent = '🔊 ВЫКЛ';
+                    musicBtn.classList.add('off');
+                }
+                document.removeEventListener('click', once);
+            });
+
+            // Предзагрузка звуков
+            [fightMusic, goSound, yesSound, noSound, ohSound, voiceSound].forEach(s => s.load());
+        })();
+    </script>
+</body>
+</html>
